@@ -14,6 +14,8 @@ Guest mode only. No sign-in, no account, no API key, no credential.
 dismisses only cookie/consent banners, finds the dialogue box — plain input,
 textarea, contenteditable, or inside a shadow DOM — types the link, sends it,
 and verifies it landed: the input cleared, or the link appears in the chat.
+A page that fails to load is retried once; a failure names its stage
+(LOAD, BOX, SEND, VERIFY) so the log says where it stopped.
 If a box cannot be found, will not take input, or the send cannot be
 verified, that page is reported as FAILED and the run exits non-zero. It
 never pretends the link landed.

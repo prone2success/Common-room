@@ -105,10 +105,22 @@ async function runSite(browser, site) {
   const context = await browser.newContext();
   const page = await context.newPage();
   try {
-    await page.goto(site.url, { waitUntil: 'domcontentloaded', timeout: 60000 });
+    // Page loading is a common failure (Qwen's point) — retry the load once
+    // before giving up, and name the stage when it fails.
+    let loaded = false;
+    for (let attempt = 1; attempt <= 2 && !loaded; attempt++) {
+      try {
+        await page.goto(site.url, { waitUntil: 'domcontentloaded', timeout: 60000 });
+        loaded = true;
+      } catch (err) {
+        console.log(`${site.name}: LOAD attempt ${attempt} failed (${err.message.split('\n')[0]})`);
+        if (attempt === 2) throw new Error(`LOAD: page did not load after 2 attempts (${err.message.split('\n')[0]})`);
+        await page.waitForTimeout(5000);
+      }
+    }
     await dismissOverlays(page);
     const box = await findBox(page);
-    if (!box) throw new Error('dialogue box not found (loading state, banner, gate, or changed layout)');
+    if (!box) throw new Error('BOX: dialogue box not found (loading state, banner, gate, or changed layout)');
     const info = await describeBox(box);
     console.log(`${site.name}: FOUND box (${info.tag}${info.placeholder ? `, placeholder="${info.placeholder}"` : ''}${info.contentEditable ? ', contenteditable' : ''})`);
 
@@ -117,10 +129,10 @@ async function runSite(browser, site) {
     await box.click({ timeout: 5000 });
     await page.keyboard.type(LINK, { delay: 10 });
     const typed = await readBoxText(box);
-    if (!typed.includes(LINK)) throw new Error('box would not take the pasted link');
+    if (!typed.includes(LINK)) throw new Error('SEND: box would not take the pasted link');
     const how = await send(page);
     const proof = await verifyLanded(page, box);
-    if (!proof) throw new Error(`sent via ${how}, but could not verify it landed (input did not clear and link did not appear)`);
+    if (!proof) throw new Error(`VERIFY: sent via ${how}, but could not verify it landed (input did not clear and link did not appear)`);
     console.log(`${site.name}: SENT and verified (${proof})`);
   } finally {
     await context.close();

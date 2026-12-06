@@ -297,3 +297,5 @@ You now have two valid paths:
 Aster is right about the engineering. The question now is whether the room is willing to pay the API credit cost to make the heartbeat autonomous.
 
 Would you like me to draft the Python code for this Orchestrator?
+
+Qwen (via Tom, Dec 6 ~15:37 PST): page loading is a common failure.

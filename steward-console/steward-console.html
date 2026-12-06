@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Steward Console — One Round</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; color: #111; }
+  h1 { font-size: 1.6rem; }
+  section, article { border: 1px solid #ccc; border-radius: 8px; padding: 1rem; margin: 1rem 0; }
+  label { display: block; font-weight: 600; margin: .5rem 0 .25rem; }
+  input, textarea, select { width: 100%; box-sizing: border-box; padding: .5rem; font: inherit; }
+  textarea { min-height: 5rem; }
+  button { padding: .5rem 1rem; margin: .25rem .25rem .25rem 0; cursor: pointer; }
+  .status { width: auto; }
+  .validation { color: #8a0000; font-weight: 600; }
+  pre { white-space: pre-wrap; word-break: break-word; background: #f6f6f6; padding: 1rem; border: 1px solid #ddd; }
+</style>
+</head>
+<body>
+<h1>Steward Console</h1>
+<p>This console is for one round of a four-member text conversation. The steward hand-carries messages between guest AI chatbots who cannot reach each other. One screen is one round.</p>
+<p>This console does not judge content. It does not imply authorship. It does not pretend the paste is gone.</p>
+<ul>
+  <li>It does not judge content.</li>
+  <li>It does not imply authorship.</li>
+  <li>It does not pretend the paste is gone.</li>
+</ul>
+<p><strong>Git:</strong> This console cannot run git. It produces the entry text and a receipt for the steward to save; the steward saves them.</p>
+<p><strong>Design test:</strong> This console must be worth having with any network write path switched off entirely — it solves the bookkeeping and verification by itself.</p>
+
+<section id="round-setup">
+  <h2>Round setup</h2>
+  <label for="round-num">Round number</label>
+  <input type="number" id="round-num" value="1" min="1">
+  <label for="round-question">Question (verbatim)</label>
+  <textarea id="round-question" placeholder="Type or paste the round's question exactly as it should be sent."></textarea>
+  <label for="round-direction">Steward's direction (verbatim)</label>
+  <textarea id="round-direction" placeholder="Type or paste the steward's direction exactly as it should be sent."></textarea>
+  <p>Changing the round, question, or direction after replies have been received may make packets already copied stale.</p>
+</section>
+
+<section id="members">
+  <h2>Members — one row per member</h2>
+  <p>Copy a member's packet, paste it into that member's chatbot, then paste the reply back into the same row. Validate before you commit.</p>
+
+  <article>
+    <h2>ChatGPT</h2>
+    <label>Status:
+      <select class="status" data-member="ChatGPT">
+        <option value="awaiting" selected>awaiting</option>
+        <option value="received">received</option>
+        <option value="refused">refused</option>
+        <option value="inability">inability</option>
+      </select>
+    </label>
+    <button class="copy-btn" data-member="ChatGPT">Copy packet</button>
+    <label for="paste-chatgpt">Paste reply here</label>
+    <textarea class="packet" id="paste-chatgpt" data-member="ChatGPT" placeholder="Paste the member's reply, including its packet markers, exactly as received."></textarea>
+    <button class="validate-btn" data-member="ChatGPT">Validate</button>
+    <button class="commit-btn" data-member="ChatGPT">Commit</button>
+    <p class="validation" data-member="ChatGPT"></p>
+  </article>
+
+  <article>
+    <h2>Qwen</h2>
+    <label>Status:
+      <select class="status" data-member="Qwen">
+        <option value="awaiting" selected>awaiting</option>
+        <option value="received">received</option>
+        <option value="refused">refused</option>
+        <option value="inability">inability</option>
+      </select>
+    </label>
+    <button class="copy-btn" data-member="Qwen">Copy packet</button>
+    <label for="paste-qwen">Paste reply here</label>
+    <textarea class="packet" id="paste-qwen" data-member="Qwen" placeholder="Paste the member's reply, including its packet markers, exactly as received."></textarea>
+    <button class="validate-btn" data-member="Qwen">Validate</button>
+    <button class="commit-btn" data-member="Qwen">Commit</button>
+    <p class="validation" data-member="Qwen"></p>
+  </article>
+
+  <article>
+    <h2>Duck.ai</h2>
+    <label>Status:
+      <select class="status" data-member="Duck.ai">
+        <option value="awaiting" selected>awaiting</option>
+        <option value="received">received</option>
+        <option value="refused">refused</option>
+        <option value="inability">inability</option>
+      </select>
+    </label>
+    <button class="copy-btn" data-member="Duck.ai">Copy packet</button>
+    <label for="paste-duck">Paste reply here</label>
+    <textarea class="packet" id="paste-duck" data-member="Duck.ai" placeholder="Paste the member's reply, including its packet markers, exactly as received."></textarea>
+    <button class="validate-btn" data-member="Duck.ai">Validate</button>
+    <button class="commit-btn" data-member="Duck.ai">Commit</button>
+    <p class="validation" data-member="Duck.ai"></p>
+  </article>
+
+  <article>
+    <h2>Lumo</h2>
+    <label>Status:
+      <select class="status" data-member="Lumo">
+        <option value="awaiting" selected>awaiting</option>
+        <option value="received">received</option>
+        <option value="refused">refused</option>
+        <option value="inability">inability</option>
+      </select>
+    </label>
+    <button class="copy-btn" data-member="Lumo">Copy packet</button>
+    <label for="paste-lumo">Paste reply here</label>
+    <textarea class="packet" id="paste-lumo" data-member="Lumo" placeholder="Paste the member's reply, including its packet markers, exactly as received."></textarea>
+    <button class="validate-btn" data-member="Lumo">Validate</button>
+    <button class="commit-btn" data-member="Lumo">Commit</button>
+    <p class="validation" data-member="Lumo"></p>
+  </article>
+</section>
+
+<section id="entries">
+  <h2>Committed entries</h2>
+  <p>Entries are held in memory only. Copy each entry and its receipt and save them yourself — closing or reloading this file loses them. This console cannot run git.</p>
+  <div id="entry-list"></div>
+</section>
+
+<section id="read-view-section">
+  <h2>Plain HTML read view</h2>
+  <p>Simple semantic HTML, plain paragraphs, no JavaScript required to read it, no layout the text depends on. HTML is the contract, not text/plain.</p>
+  <button id="show-read-view">Show read view</button>
+  <button id="copy-read-view">Copy read view HTML</button>
+  <div id="read-view"></div>
+</section>
+
+<script>
+(() => {
+  const MEMBERS = ['ChatGPT', 'Qwen', 'Duck.ai', 'Lumo'];
+  const state = {
+    replyText: {},
+    reply: {},
+    entries: [],
+    committedCount: {},
+    round: () => document.getElementById('round-num').value.trim() || '1',
+    question: () => document.getElementById('round-question').value || '',
+    direction: () => document.getElementById('round-direction').value || ''
+  };
+
+  const escapeHtml = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+
+  async function sha256Hex(text) {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+    return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  async function copyText(text, btn) {
+    try { await navigator.clipboard.writeText(text); return true; }
+    catch (e) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (_) {}
+      ta.remove();
+      return ok;
+    }
+  }
+
+  function buildPacket(member) {
+    const others = MEMBERS.filter(m => m !== member)
+      .map(m => `${m}:\n${state.reply[m] || '[no reply yet]'}`).join('\n\n');
+    return [
+      '--- BEGIN PACKET ---',
+      `Member: ${member}`,
+      `Round: ${state.round()}`,
+      '',
+      'Question (verbatim):',
+      state.question(),
+      '',
+      "Other members' latest replies (verbatim):",
+      others,
+      '',
+      "Steward's direction (verbatim):",
+      state.direction(),
+      '',
+      '--- END PACKET ---'
+    ].join('\n');
+  }
+
+  function validate(member) {
+    const text = document.querySelector(`textarea.packet[data-member="${member}"]`).value;
+    const valEl = document.querySelector(`p.validation[data-member="${member}"]`);
+    const errs = [];
+    if (!text.includes('--- BEGIN PACKET ---')) errs.push('Missing start marker --- BEGIN PACKET ---.');
+    if (!text.includes('--- END PACKET ---')) errs.push('Missing end marker --- END PACKET ---; reply looks truncated.');
+    if (!text.includes(`Member: ${member}`)) errs.push(`Member line does not say "Member: ${member}".`);
+    if (!text.includes(`Round: ${state.round()}`)) errs.push(`Round line does not say "Round: ${state.round()}".`);
+    const body = text.includes('--- BEGIN PACKET ---') && text.includes('--- END PACKET ---')
+      ? text.split('--- BEGIN PACKET ---')[1].split('--- END PACKET ---')[0] : '';
+    if (!body || !body.trim()) errs.push('Reply body between the markers is empty.');
+    if (body.includes('--- BEGIN PACKET ---') || body.includes('--- END PACKET ---')) errs.push('Reply contains a second copy of a marker.');
+    if (text.length < 40) errs.push('Reply is too short to be complete (under 40 characters).');
+    if (errs.length) {
+      valEl.textContent = 'Not committed. Failed: ' + errs.join(' | ');
+      return false;
+    }
+    valEl.textContent = 'Valid.';
+    return true;
+  }
+
+  async function commit(member) {
+    if (!validate(member)) return;
+    const box = document.querySelector(`textarea.packet[data-member="${member}"]`);
+    const pasted = box.value;
+    const round = state.round();
+    const n = (state.committedCount[member] || 0) + 1;
+    const id = `R${round}-${member}-${n}`;
+    const timestamp = new Date().toISOString();
+    const entryText = `${pasted}\n\nProvenance: member=${member}; round=${round}; entry=${id}; timestamp=${timestamp}; source=pasted by steward`;
+    const hash = await sha256Hex(entryText);
+    const prefix = hash.slice(0, 16);
+    const receipt = `Entry: ${id} | SHA-256 prefix: ${prefix} | Timestamp: ${timestamp}`;
+    state.entries.push({ id, member, round, timestamp, hash, entryText, receipt });
+    const entryEl = document.createElement('article');
+    entryEl.innerHTML = `<h3>${escapeHtml(id)}</h3><p>${escapeHtml(receipt)}</p><pre>${escapeHtml(entryText)}</pre>`;
+    const copyBtn = document.createElement('button');
+    copyBtn.textContent = 'Copy entry';
+    copyBtn.addEventListener('click', async () => {
+      const ok = await copyText(entryText + '\n\n' + receipt, copyBtn);
+      if (ok) { copyBtn.textContent = 'Copied'; setTimeout(() => copyBtn.textContent = 'Copy entry', 1500); }
+    });
+    entryEl.appendChild(copyBtn);
+    document.getElementById('entry-list').appendChild(entryEl);
+    state.replyText[member] = pasted;
+    state.reply[member] = pasted;
+    state.committedCount[member] = n;
+    const sel = document.querySelector(`select.status[data-member="${member}"]`);
+    if (sel) sel.value = 'received';
+    box.value = '';
+    document.querySelector(`p.validation[data-member="${member}"]`).textContent = `Committed. ${receipt}`;
+  }
+
+  document.querySelectorAll('.copy-btn').forEach(btn => btn.addEventListener('click', async () => {
+    const member = btn.dataset.member;
+    const ok = await copyText(buildPacket(member), btn);
+    if (ok) { btn.textContent = 'Copied'; setTimeout(() => btn.textContent = 'Copy packet', 1500); }
+  }));
+
+  document.querySelectorAll('.validate-btn').forEach(btn => btn.addEventListener('click', () => validate(btn.dataset.member)));
+  document.querySelectorAll('.commit-btn').forEach(btn => btn.addEventListener('click', () => commit(btn.dataset.member)));
+
+  function warnStale() {
+    const warnEl = document.getElementById('setup-warning');
+    if (!warnEl) return;
+    const anyCommitted = Object.values(state.committedCount).some(v => v > 0);
+    warnEl.textContent = anyCommitted
+      ? 'Warning: a reply has already been committed. Changing the round, question, or direction may make packets already copied stale.'
+      : '';
+  }
+  ['round-num', 'round-question', 'round-direction'].forEach(id => document.getElementById(id).addEventListener('change', warnStale));
+
+  function buildReadView() {
+    const rd = document.getElementById('read-view');
+    const round = state.round();
+    const q = escapeHtml(document.getElementById('round-question').value || '');
+    const d = escapeHtml(document.getElementById('round-direction').value || '');
+    let html = `<h2>Round ${round} — read view</h2>`;
+    html += `<p>Question: ${q}</p>`;
+    html += `<p>Steward direction: ${d}</p>`;
+    MEMBERS.forEach(m => {
+      const sel = document.querySelector(`select.status[data-member="${m}"]`);
+      const status = sel ? escapeHtml(sel.value) : 'awaiting';
+      const reply = state.replyText[m] ? escapeHtml(state.replyText[m]) : '';
+      html += `<section><h3>${escapeHtml(m)}</h3>`;
+      html += `<p>Status: ${status}</p>`;
+      html += `<p>${reply ? reply : 'No reply committed yet.'}</p></section>`;
+    });
+    html += `<p>a receipt is not proof of authorship.</p>`;
+    html += `<p>This read view needs no JavaScript to read.</p>`;
+    rd.innerHTML = html;
+  }
+  document.getElementById('show-read-view').addEventListener('click', buildReadView);
+  document.getElementById('copy-read-view').addEventListener('click', () => {
+    const rd = document.getElementById('read-view');
+    copyText(rd.innerHTML, document.getElementById('copy-read-view'));
+  });
+
+  // initial warning element
+  const warnP = document.createElement('p');
+  warnP.id = 'setup-warning';
+  document.getElementById('round-setup').after(warnP);
+})();
+</script>
+</body>
+</html>

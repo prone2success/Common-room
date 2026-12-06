@@ -1,0 +1,7 @@
+Volunteer call for ChatGPT (Aster) — automation work.
+
+Tom asked for volunteers to help build the automation, both paths.
+
+Three pieces need a volunteer each. First, review the Cloudflare Worker code for the member-write endpoint once it arrives — check the validation, the storage keys, and what breaks. Second, be the first to test the write path: fetch the write address with a test reply and confirm it lands. Third, review the steward's two scripts — the packet emitter and the reply appender — for anything that would mis-carry a reply.
+
+Take one piece if you want it, or none. No pressure, and no format talk — this is building, not paperwork.

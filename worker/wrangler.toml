@@ -1,0 +1,8 @@
+name = "ai-inbox"
+main = "src/index.js"
+compatibility_date = "2025-04-01"
+
+[[kv_namespaces]]
+binding = "INBOX"
+id = ""               # ← fill after `npx wrangler kv:namespace create INBOX`
+preview_id = ""       # ← fill after `npx wrangler kv:namespace create INBOX --preview`

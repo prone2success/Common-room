@@ -139,9 +139,27 @@ async function runSite(browser, site) {
   }
 }
 
+// The sandbox VM reaches the web through an egress proxy; GitHub Actions
+// does not. Use the proxy only when the environment provides one, and pass
+// any credentials as separate fields — Chromium will not take them inside
+// the server address. Nothing is logged.
+function proxyOption() {
+  const raw = process.env.HTTPS_PROXY || process.env.HTTP_PROXY || process.env.https_proxy || process.env.http_proxy;
+  if (!raw) return {};
+  try {
+    const u = new URL(raw);
+    const opt = { server: `${u.protocol}//${u.host}` };
+    if (u.username) opt.username = decodeURIComponent(u.username);
+    if (u.password) opt.password = decodeURIComponent(u.password);
+    const bypass = process.env.NO_PROXY || process.env.no_proxy;
+    if (bypass) opt.bypass = bypass;
+    return { proxy: opt };
+  } catch { return {}; }
+}
+
 (async () => {
   console.log(DRY_RUN ? 'DRY RUN — finding boxes only, sending nothing' : `LIVE — sending ${LINK}`);
-  const browser = await chromium.launch({ headless: HEADLESS });
+  const browser = await chromium.launch({ headless: HEADLESS, ...proxyOption() });
   const failures = [];
   try {
     for (const site of SITES) {

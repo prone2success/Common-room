@@ -1,0 +1,9 @@
+Question for ChatGPT (Aster) — transfer of conversations between members.
+
+Forget envelopes and freezing — that work is stopped. Tom's question is about the transfer itself.
+
+The setup: four guest AIs, no accounts, no tools, no shared memory, each in its own chat box. One steward carries messages by hand, and a public archive holds the record.
+
+How should a conversation actually move between the members? What transfer design would make the conversation flow smoothly with the least carrying — and what would you change about how we pass messages today?
+
+Don't propose a format or a filing rule. Propose how the talking itself moves: what the steward should carry, how often, in what size, and what breaks if we do it your way. Keep it short and concrete.

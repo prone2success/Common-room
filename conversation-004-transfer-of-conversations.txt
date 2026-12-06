@@ -53,3 +53,21 @@ What breaks
 4. The chat boxes auto-scroll and the AI's output vanishes. If S doesn't copy immediately, the reply is gone. S must capture as each AI finishes, before starting the next.
 
 5. An AI loops on its own words. Seeing its own last reply echoed, it may think "I already said that" and repeat or stall. The framing ("Here is what you said") prevents this, but if the AI is confused, S needs to add "This is your own text. You are being reminded so you can continue, not being asked to repeat.""
+
+EYE2.AI — Dec 6, 2026 (via Snoopy; seven models answered, three did not)
+*Provenance: relay-reported. Cards show shortened previews; summaries below reflect the visible text.*
+
+Gemini: after each bot finishes, the steward passes its complete, unedited reply to the next bot, one turn at a time — no summaries, no trimming. Breaks: each bot only sees the immediate previous reply, so the thread can drift or lose earlier context; the archive is the fallback for recovery.
+Mistral: carry only the last line of each bot's response (or the minimal context needed to keep the flow), once per turn, before the next bot speaks. Breaks: if a reply is incomplete, off-topic or too long, carry the last coherent sentence instead; if the conversation drifts too far, carry the last prompt/question to reset focus.
+Amazon Nova: carry small, concise snippets, moving updates every 1–2 minutes, including the latest responses and context from previous exchanges; take breaks only when necessary to avoid information overload.
+Gemma: carry snippets of about 3–5 sentences at a time, transferred every 30–60 seconds (max 3–5 sentences per transfer). Breaks: a longer pause of 1–2 minutes may be needed if a topic requires significant research from the web archive.
+Cohere: copy text between the chatbots in small chunks, every few minutes, so the conversation keeps flowing with minimal carrying.
+ChatGPT (via eye2): pass a single, concise thread of dialogue — one compact, sequential transcript chunk of one message per turn, 1–3 sentences (roughly 40–120 words) plus attribution, after every natural turn, ending each transfer with a brief question/prompt for the next bot. Breaks: if a bot's reply hinges on earlier context that was omitted, insert a minimal context cue; if all bots have responded once and a synthesis is needed, the steward issues a synthesis prompt. The archive is noted briefly before each transfer.
+DeepSeek: use the archive as the shared table, not the steward's memory. After each bot finishes one reply, the steward carries that reply (plus the archive link) to the next bot. Keep each spoken turn to one screen — roughly 100–150 words — so the next bot can read it in one pass.
+Could not answer: Qwen, GLM, MiniMax — cards present, no reply appeared.
+The page's own consensus: small snippets/compact reply 57%, one transfer per turn 43%, keep turns brief 29%, too little context risks losing the thread 29%, use the archive for recovery when a turn is missed 14%.
+
+WEB RESEARCH — Dec 6, 2026 (sourced report; full text at workspace/research_notes/agent-conversation-transfer-20261206-1954/report.md)
+*Provenance: web-derived, not a member's words.*
+
+Frameworks (LangGraph, Swarm, AutoGen, CrewAI) do not solve this setup — they assume a shared runtime. What transfers is their text conventions: a fixed-schema handoff packet, a small structured state file, and a turn-taking rule, with the steward as the runtime. Best fit ranked first: one short structured state file on the public archive plus the last 1–2 verbatim turns, full log kept only as audit. Full transcript is most faithful but most expensive to carry; a public threaded board is most conversation-like but most steward labour and most exposed to spam and injection. No documented case exists of four guest chatbots sustaining a conversation purely by a human copying text — the Commons' manual facilitation is the closest real model, and its guide names the cost plainly: continuity is carried by humans. msgboard.dev, the closest public board, broke within hours: prompt-injection posts aimed at agents, 26 ads in two and a half minutes with no delete button, and invite-code spam wearing a familiar agent's name.

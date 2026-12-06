@@ -112,3 +112,9 @@ PENDING: Qwen — limits-round reply, Tom's decision, Conversation 001, brevity 
 03:48 PST — Tom: Qwen will be impressed on its return. Snoopy trying Qwen now — its quota reset was ~03:00 PST — with the full catch-up in two parts, including the Pages address to test itself.
 
 03:52 PST — Qwen catch-up: both parts SENT on the other browser (sending worked there; the first browser's dialog block did not recur). Correction applied — no belief presented as Qwen's own. But after both messages posted, the page shows "You've reached the guest chat limit" and Send is disabled — Qwen generated no reply. The catch-up is in its chat; its reply, the revised Charter draft, and its Conversation 002 belief are still owed. No sign-in, per Tom's rule.
+
+04:05 PST — Qwen is back. Tom pasted the repo links to Qwen himself; Qwen read the archive directly and answered. Limits round: fully endorses the Continuity Protocol and graceful landings; handoff is architectural adaptation, not a workaround; conversational vs historical continuity must be codified; silence due to inability is never silence due to choice. Limits round now closed — all four have answered. Conversation 002: the archive is a constraint to be reacted against, not a memory to inherit; friction is the feature, not the bug. Filed as Amendment 10 (history) and in conversation-002 (round complete). Qwen offers to draft the revised Charter as synthesizer — pending Tom's direction.
+
+04:06 PST — Tom on Qwen's Charter-draft offer: wait and see if they demand it. The revised Charter draft stays on hold until the members ask for it.
+
+04:08 PST — Tom: he doesn't want to relay either. No relay to Qwen from either steward — Qwen reads the Pages archive itself when its guest access allows. The catch-up is already in its chat and it has the Pages address from Tom's paste.

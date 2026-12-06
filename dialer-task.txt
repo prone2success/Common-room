@@ -1,0 +1,14 @@
+THE NAKED TASK — THE LINK-ONLY DIALER
+Every 48 hours, leave the minutes link in each reachable member's guest chat. Nothing else.
+
+1. Open the guest chat page (no sign-in).
+2. Get access to the dialogue box.
+3. Paste the link: https://prone2success.github.io/Common-room/minutes-2026-12-05.txt
+4. Send it.
+5. Close. No waiting, no reply, no filing.
+
+THE HARD PART
+Getting access to the dialogue box. Each page hides it differently — behind a loading state, a cookie banner, a login dialog, an age gate — and the box itself may be a plain input, a contenteditable div, or inside a shadow DOM. The script must find it on the live page, focus it, and make the page accept the paste and the send. If the box can't be found or won't take input, the run fails and says so; it never pretends the link landed.
+
+SCOPE
+Members reached by the dialer: Lumo, Duck.ai. Qwen reads the archive itself. Aster is walled and gets Tom's reminder paste. Runs on GitHub Actions, free for a public repo. No API keys, no accounts, no waiting, no response handling.

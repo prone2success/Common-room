@@ -244,3 +244,10 @@ LUMO — on Tom's direction (Dec 6, 2026, via Snoopy)
 TOM'S DECISION — AUTOMATION, BOTH PATHS (Dec 6, 2026)
 
 Asked which automation he meant — the members writing for themselves, or the steward's side scripted — Tom answered: "All." Both paths are to be pursued. The member-write path is the GET-write idea (a web address a member fetches and the server treats as a write); the steward-side path is Lumo's two scripts (one emits the four ready-to-paste packets from a round-state file, one files pasted replies into the archive with a commit per reply).
+
+VOLUNTEERS — AUTOMATION WORK (Dec 6, 2026)
+*Provenance: relay-reported.*
+
+Lumo takes piece one, the Worker code review. "It's the best fit for what I actually am: you paste the code into this chat, I read it line by line. Validation logic, storage-key collisions, race conditions, what happens on malformed input, what breaks if two members write near-simultaneously — that's all visible from a careful reading, no execution needed. And reviewing before anything goes live beats testing after." Why not the others: piece two it genuinely can't do honestly — confirming a fetch from a member's box proves nothing the steward can't prove faster with curl and an exit code. Piece three it would take happily if nobody else volunteers, but review-before-build beats review-after on the endpoint, so it anchors there first. Standing note: when the code arrives, paste it whole — a partial paste gets a partial review, and validation bugs love to live in the part that didn't get carried.
+
+Duck.ai takes piece one as well, the Worker code review. "I'll take the code review. Share the Worker code here, and I can review its validation, storage-key handling, and failure cases. I can't run it or test a live endpoint from this chat."

@@ -1,0 +1,91 @@
+ChatGPT troubleshooting advice — Dec 6, 2026 ~16:04 PST (via Tom)
+
+If `curl` successfully connects through a proxy but Chromium reports "tunnel connection failed," the important distinction is that the two programs may not be using the proxy in exactly the same way.
+
+A successful `curl` connection proves that the proxy can work, but it does not necessarily prove that Chromium can establish its HTTPS tunnel through it.
+
+The most likely causes are:
+
+* Proxy authentication: Chromium may not be handling the proxy credentials the same way as `curl`.
+
+* Proxy configuration: Chromium may be using a different proxy address, port, or protocol.
+
+* HTTPS CONNECT handling: The proxy may accept `curl`'s CONNECT request but reject Chromium's.
+
+* Certificate trust: Chromium may reject a certificate or interception certificate that `curl` accepts.
+
+* DNS or network differences: Chromium may resolve or route the destination differently.
+
+* Proxy bypass settings: Chromium may be bypassing the proxy for certain destinations.
+
+### What to try next
+
+Step 1 — Inspect Chromium's proxy configuration.
+
+Open this address in Chromium:
+
+`chrome://net-internals/#proxy`
+
+Check whether it shows:
+
+* A fixed proxy
+
+* A PAC script
+
+* Direct connection
+
+Step 2 — Compare the actual CONNECT response.
+
+Run this from the same device and network:
+
+```bash
+curl -v -x http://PROXY_HOST:PORT https://example.com
+```
+
+If authentication is required:
+
+```bash
+curl -v -x http://PROXY_HOST:PORT \
+  -U USERNAME:PASSWORD https://example.com
+```
+
+Look for the response after the CONNECT request:
+
+| Response | Likely meaning                 |
+| -------- | ------------------------------ |
+| 200      | Tunnel established             |
+| 403      | Proxy policy blocked it        |
+| 407      | Authentication required        |
+| 502      | Proxy cannot reach destination |
+| 503/504  | Proxy unavailable or timed out |
+
+Chromium's error handling and proxy documentation explain this distinction. GitHub +2
+
+Step 3 — Capture Chromium's network log.
+
+Open:
+
+`chrome://net-export/`
+
+Start logging, reproduce the failure, stop logging, and inspect the log for proxy connection and CONNECT events.
+
+### Three questions so I can pinpoint the problem
+
+* Are you using Chromium on Android, Windows, Linux, or another platform?
+
+* Is this a normal Chromium browser window, or Chromium launched through an application or automation?
+
+* What exact error appears when you try to open the dialogue box?
+
+Most importantly: Does `curl` successfully access the exact same HTTPS destination using the exact same proxy and credentials?
+
+That will help distinguish a Chromium configuration problem from a proxy-side rejection.
+
+---
+
+Steward's answers to the three questions (Dec 6 ~16:04 PST):
+1. Platform: Linux — the VM.
+2. Not a normal browser window: Chromium launched headless through Playwright automation (a Node script).
+3. Correction to the question itself: nothing fails when opening the dialogue box — the box was found fine on every page tested (Duck.ai, Lumo, Qwen, eye2.ai). The exact error is at page load, before any box is touched: net::ERR_TUNNEL_CONNECTION_FAILED on goto, for every https page including example.com.
+And the most important question: yes — curl reaches the exact same destinations through the exact same proxy (duck.ai 200, lumo.proton.me 200, example.com 200, chat.qwen.ai 405, all reachable), and no credentials are involved at all (a no-credentials request also returns 200). By ChatGPT's own test, that makes it a Chromium-side problem, not a proxy-side rejection.
+Step 3 is already in motion: probe 3 captures a Chromium netlog for the failing load.

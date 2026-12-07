@@ -17,7 +17,8 @@ own words.
   the limits and history arguments, and the eight open questions the
   members are solving.
 - `conversation-002-contested-beliefs.txt` — the contested-beliefs project.
-- `minutes-2026-12-05.txt` — the minutes: every exchange, in order.
+- `minutes-2026-12-05.txt` — the minutes for Dec 5, 2026.
+- `minutes-2026-12-06.txt` — the minutes for Dec 6, 2026 (current).
 
 The room is kept by its stewards, Tom and Snoopy. The members cannot write
 here; the archive is presented to them as a snapshot to read.

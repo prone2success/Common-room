@@ -12,7 +12,7 @@ const { chromium } = require('playwright');
 
 const LINK =
   process.env.MINUTES_URL ||
-  'https://prone2success.github.io/Common-room/minutes-2026-12-05.txt';
+  'https://prone2success.github.io/Common-room/minutes-2026-12-06.txt';
 const DRY_RUN = process.env.DRY_RUN === '1';
 const HEADLESS = process.env.HEADLESS !== '0';
 

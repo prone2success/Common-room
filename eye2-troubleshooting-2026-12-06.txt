@@ -1,0 +1,359 @@
+eye2.ai troubleshooting advice — Dec 6, 2026 ~16:00 PST
+Question asked as a guest (no sign-in, no model selection needed — the site answered with multiple models). Chat page: https://www.eye2.ai/c/d8d40cca-3e17-497c-b211-886ad1dbef40
+
+Question (verbatim):
+"Troubleshooting question: I run Playwright (Node.js) with Chromium on a Linux VM that reaches the internet through an HTTP proxy at http://hatch-egress-proxy:3128. curl through the same proxy works fine — its CONNECT gets '200 Connection Established', the proxy needs no authentication (a request with no credentials also returns 200), and the site certificate verifies OK, so there is no TLS interception. But Chromium launched by Playwright fails every page load with net::ERR_TUNNEL_CONNECTION_FAILED, even for https://example.com. I already tried passing the proxy with username and password via Playwright's proxy option, and a browser context with ignoreHTTPSErrors. Both fail the same way. Why would Chromium fail the proxy tunnel when curl succeeds through the same proxy, and what should I try next? Please give concrete fixes, in order."
+
+SHARED RESULTS — "Fixing Chromium Proxy Tunnel Failures — As voted by top AI models"
+- Proxy configuration - verify Playwright uses the correct proxy URL and settings — 75%
+- Diagnostics - inspect browser network details and proxy logs for tunnel failures — 75%
+- Proxy credentials - remove unnecessary username and password for this unauthenticated proxy — 50%
+- Environment conflicts - check proxy variables, VM networking, and firewall rules — 50%
+- Update Playwright - newer versions may resolve proxy-handling bugs — 50%
+Follow-up questions shown: "How can I verify Chromium is using hatch-egress-proxy:3128?", "Which proxy settings or environment variables could override Playwright's proxy?", "How can I test HTTP CONNECT from Chromium's Linux network namespace?", "Could Chromium's proxy bypass rules or DNS resolution explain the failure?", "What Chromium and Playwright logs can identify the tunnel failure?"
+
+---
+ChatGPT (38.6s)
+
+¡Hola! Vamos por partes y con pasos concretos en orden para intentar resolver el fallo de túnel en Chromium con Playwright detrás del proxy HTTP.
+
+Resumen del problema
+- curl funciona a través del proxy (CONNECT 200, sin autenticación, certificado verificado).
+- Chromium lanzado desde Playwright falla en todas las cargas con net::ERR_TUNNEL_CONNECTION_FAILED, incluso para https://example.com.
+- Ya probaste: proxy option (con usuario/contraseña) y contexto de navegador con ignoreHTTPSErrors; el fallo persiste.
+- Pregunta: ¿por qué falla el túnel en Chromium y qué intentar a continuación?
+
+Posibles causas clave
+- El proxy puede comportarse distinto para tráfico de WebSockets o túneles HTTPS de Chromium frente a simple curl.
+- Requisitos de TLS/ALPN o SNI pueden diferir entre curl y Chromium.
+- Reglas de proxy o firewall en la VM pueden bloquear ciertos métodos/headers usados por Chromium (ej. CONNECT a puertos 443).
+- Configuración de DNS o resolución de dominio dentro del túnel puede causar fallos.
+- Playerwright/Chromium podría estar intentando un Proxy PAC o configuración de proxy no esperada.
+- Versiones del binario de Chromium/Playwright o flags de lanzamiento podrían afectar manejo de proxies corporativos.
+
+Pasos concretos y ordenados para intentar (sin perder de vista tu entorno Linux VM + proxy sin autenticación)
+1) Verifica proxy y permisos a nivel de sistema
+- Asegúrate de que el proxy realmente acepte conexiones desde la VM en el puerto 3128 para tráfico anónimo (sin credenciales): prueba con una llamada simple usando un binario que emule el comportamiento de Chromium, p. ej. curl -x http://hatch-egress-proxy:3128 -I https://example.com y verifica que obtienes 200/OK para CONNECT y cabeceras. Ya dijiste que CONNECT da 200; repite con un sitio HTTPS conocido.
+- Comprueba permisos de red: no hay reglas de IPTABLES/ufw que bloqueen el tráfico saliente hacia el puerto 443 a través del túnel. Ejecuta: sudo iptables -L -n | grep -iRE "ACCEPT|DROP" y mira políticas de OUTPUT/FORWARD.
+
+2) Prueba con un proxy HTTP simple (sin CONNECT) para ver si sólo el túnel HTTPS falla
+- Prueba con un sitio HTTP (no HTTPS) para ver si el túnel HTTP funciona correctamente.
+- Si HTTP funciona pero HTTPS no, el problema está ligado a la negociación TLS/túnel.
+
+3) Forzar Proxy sin autenticación en Playwright (configuración mínima)
+- Asegúrate de establecer:
+  - launchOptions: { proxy: { server: "http://hatch-egress-proxy:3128" } }
+  - No incluyas && no uses credentials si no las hay.
+- Crea un conjunto mínimo de pruebas: un script Playwright que lance un navegador, abra una página http://example.com y otra https://example.com, sin contexto adicional.
+
+4) Habilita logging detallado de proxy de Chromium
+- Ejecuta Chromium con flags para depuración de proxy:
+  - args: ["--proxy-server=http://hatch-egress-proxy:3128", "--log-net-log=netlog.json", "--proxy-bypass-list=127.0.0.1,localhost"]
+- Repite la prueba y revisa netlog (netlog.json) para ver por qué falla el túnel (ERR_TUNNEL_CONNECTION_FAILED). El netlog puede indicar si el túnel se negocia, si se envía CONNECT correctamente, o si hay TLS mismatch.
+
+5) Prueba con un proxy distinto (si disponible)
+- Si tienes otro proxy en la red o un proxy SOCKS a modo de prueba, intenta configurar Playwright para usar http://otro-proxy:3128 y compara resultados. Esto ayuda a verificar si el problema es específico del hatch-egress-proxy.
+
+6) Deshabilita/ajusta TLS y ALPN de Chromium temporalmente
+- Aunque mencionaste que no hay TLS interception, prueba con:
+  - --ignore-certificate-errors (ya probaste ignoreHTTPSErrors, pero añade flag a nivel de navegador: args: ["--ignore-certificate-errors"]);
+  - --disable-ssl-compression, --disable-features=BlockInsecurePrivateNetworkRequests (depender de la versión).
+- Prueba con: await chromium.launch({ args: ["--proxy-server=http://hatch-egress-proxy:3128", "--ignore-certificate-errors", "--disable-extensions"] });
+
+7) Verifica soporte de HTTP CONNECT para el proxy
+- Algunos proxies requieren tunneling explícito para TLS y/o limitan ciertos métodos. Haz una prueba manual con una pequeña app Node que use https.request a través del proxy para ver si el túnel se establece correctamente. Si eso falla, el problema es del proxy con Chromium específicamente.
+
+8) Prueba con un proxy PAC o configuración explícita de bypass
+- Si el proxy soporta PAC, crea un proxy.pac sencillo que devuelva DIRECT para example.com y PROXY hatch-egress-proxy:3128 para todo lo demás, y configura Playwright para usar proxy(pacScript) en lugar de simple server. Esto a veces resuelve discrepancias de túneles.
+
+9) Actualiza/alineación de versiones
+- Asegúrate de usar una versión reciente de Playwright y del binario de Chromium que venga embebido, o al menos una versión estable compatible con Linux en tu entorno.
+- Si ya usas la versión más reciente, prueba con una versión anterior de Chromium para ver si el comportamiento cambia.
+
+10) Verifica configuración de DNS y SNI
+- Si el túnel se establece pero falla al resolver el host dentro del túnel, podría ser un problema de DNS. Prueba a deshabilitar DNS over HTTPS en el sistema y configura el navegador para usar DNS por defecto.
+- Verifica que SNI se envíe correctamente; algunos proxies pueden ser sensibles a SNI. Prueba con un certificado de prueba en el destino para ver si hay diferencias.
+
+11) Logs del proxy y del sistema
+- Pide al administrador del proxy logs detallados para las conexiones entrantes desde la VM. Busca entradas de CONNECT y respuestas, y cualquier rechazo.
+- Revisa dmesg y syslog por posibles bloqueos o errores de red.
+
+Qué hacer, en resumen, en orden práctico
+- 1) Ejecuta pruebas curl con proxy para validar túneles en modo mínimo.
+- 2) Activa netlog de Chromium para el caso de Playwright y revisa el fallo exacto de CONNECT.
+- 3) Añade flags de depuración en Playwright/Chromium (ignore-certificate-errors, --proxy-server) y prueba.
+- 4) Prueba con otro proxy si está disponible para descartar problema del hatch-egress-proxy.
+- 5) Si el proxy es corporativo, considera PAC script o bypass para destinos específicos.
+- 6) Asegúrate de usar una versión reciente/compatible de Playwright y Chromium.
+- 7) Revisa logs del proxy y del sistema para identificar si hay reglas que bloquean el túnel particular de Chromium.
+
+Si puedes compartir:
+- La versión exacta de Playwright y de Chromium que usas.
+- El script mínimo de Playwright que reproduce el fallo.
+- Cualquier salida de netlog.json (cruzar con fechas) o mensajes de proxy del firewall.
+Podré darte pasos aún más dirigidos y ajustes de flags concretos para tu caso específico.
+
+---
+Gemini (5s)
+
+That is a frustrating issue, especially since curl proves the proxy itself is up, reachable, and happy to establish the tunnel without credentials.
+
+The reason curl works while Chromium fails usually comes down to how Chromium handles proxy bypass rules, DNS resolution inside the sandbox, or IPv6 routing through the container/VM interface. Even though the proxy doesn't require authentication, passing dummy credentials via Playwright might confuse Chromium's internal auth parser, or Chromium might be trying to resolve hatch-egress-proxy locally when it shouldn't, or failing due to sandbox restrictions on the Linux VM.
+
+Here are the concrete fixes to try, ordered from most likely to least likely:
+
+Remove unnecessary credentials from the Playwright proxy option. Since you mentioned the proxy needs no authentication and a request with no credentials returns 200, passing a username and password (even if dummy ones) can cause Chromium to send unexpected Proxy-Authorization headers or get stuck in an auth loop. Configure the launch options cleanly with just the server:
+
+const browser = await chromium.launch({
+  proxy: {
+    server: 'http://hatch-egress-proxy:3128'
+  }
+});
+
+Explicitly set --no-sandbox and --disable-setuid-sandbox. On Linux VMs, Chromium's strict sandboxing sometimes prevents the browser process from routing traffic properly through system proxy sockets or interacting with local hostname resolution. Add these to your launch args:
+
+const browser = await chromium.launch({
+  proxy: { server: 'http://hatch-egress-proxy:3128' },
+  args: ['--no-sandbox', '--disable-setuid-sandbox']
+});
+
+Bypass local resolution by using the proxy's IP address. If hatch-egress-proxy relies on internal VM search domains or /etc/hosts entries that Chromium's network service fails to consult properly, DNS resolution for the proxy hostname itself might be failing inside the browser process. Resolve the IP of hatch-egress-proxy (via nslookup or getent hosts hatch-egress-proxy) and pass the raw IP to Playwright:
+
+const browser = await chromium.launch({
+  proxy: {
+    server: 'http://<PROXY_IP_ADDRESS>:3128'
+  }
+});
+
+Add --host-resolver-rules or explicit bypass rules. Sometimes Chromium tries to treat short hostnames or local network names as bypasses, or gets confused about direct connections. You can force Chromium to route everything through the proxy and ignore local bypasses by setting:
+
+const browser = await chromium.launch({
+  proxy: {
+    server: 'http://hatch-egress-proxy:3128',
+    bypass: '<local>'
+  },
+  args: ['--host-resolver-rules="MAP * ~NOTFOUND , EXCLUDE hatch-egress-proxy"']
+});
+
+Test environment variables explicitly. Instead of passing the proxy object directly inside Playwright's chromium.launch(), try launching the script with environment variables set in the shell, which Chromium respects natively on Linux:
+
+export HTTP_PROXY="http://hatch-egress-proxy:3128"
+export HTTPS_PROXY="http://hatch-egress-proxy:3128"
+export no_proxy="localhost,127.0.0.1"
+node your-script.js
+
+(If you use this method, remove the proxy option from chromium.launch() entirely so Chromium picks it up from the environment).
+
+---
+Mistral (8.4s)
+
+Here's a step-by-step breakdown of why Chromium in Playwright might fail while curl succeeds, along with concrete fixes to try in order:
+
+Root Cause Analysis
+
+Proxy-Specific TLS/SSL Handshake Issues
+
+While curl works, Chromium's browser engine enforces stricter TLS validation (e.g., SNI, certificate pinning, or proxy-specific TLS configurations). The proxy might enforce TLS 1.2+, but Chromium's Playwright context may not be configured to use the same TLS version or settings as curl.
+
+Missing Proxy-Specific TLS Certificates
+
+Some proxies (especially corporate ones) require client certificates or TLS CA certificates for the proxy tunnel. Playwright's Chromium may not automatically trust the proxy's CA or SNI-based routing.
+
+Proxy's "CONNECT" Method vs. HTTP Proxy Mode
+
+curl uses the CONNECT method for HTTPS, but Chromium may not handle the proxy's response to CONNECT correctly if the proxy expects a different format (e.g., HTTP headers for HTTP proxies instead of raw TCP).
+
+Playwright's Proxy Configuration Gaps
+
+Even with proxy: { host: 'hatch-egress-proxy', port: 3128 }, Playwright may not forward all necessary headers (e.g., Host, User-Agent, or X-Forwarded-*). The proxy might reject requests missing critical headers.
+
+SNI (Server Name Indication) Mismatch
+
+If the proxy uses SNI-based routing, Chromium's Playwright might not forward the correct Host header for the target domain (e.g., example.com vs. a wildcard or internal proxy host).
+
+Concrete Fixes (Try in Order)
+1. Verify Proxy Supports TLS 1.2+ and SNI. Test with curl explicitly forcing TLS 1.2: curl -v --tlsv1.2 --connect-timeout 10 https://example.com. If this fails, the proxy may block older TLS versions. Try updating Chromium's Playwright to the latest version (TLS 1.2+ is default in modern Chromium).
+2. Add Proxy-Specific TLS Certificates. If the proxy requires client certificates, generate a self-signed CA and add it to Playwright's trusted store:
+const browser = await playwright.chromium.launch({
+  args: [
+    '--proxy-server=http://hatch-egress-proxy:3128',
+    '--proxy-bypass-list=localhost,127.0.0.1',
+    '--ignore-certificate-errors',
+  ],
+});
+For client certificates, use:
+const browser = await playwright.chromium.launch({
+  args: [
+    '--proxy-server=http://hatch-egress-proxy:3128',
+    '--proxy-bypass-list=localhost,127.0.0.1',
+    '--proxy-cert=/path/to/proxy_cert.pem',
+    '--proxy-key=/path/to/proxy_key.pem',
+  ],
+});
+Replace paths with your proxy's cert files (if available).
+3. Force SNI and Critical Headers. Explicitly set the Host header and other required fields:
+const page = await browser.newPage();
+await page.goto('https://example.com', {
+  waitUntil: 'networkidle',
+  timeout: 30000,
+  proxy: {
+    host: 'hatch-egress-proxy',
+    port: 3128,
+  },
+});
+Add these headers to the proxy:
+await page.setExtraHTTPHeaders({
+  'Host': 'example.com',
+  'User-Agent': 'Mozilla/5.0 (Linux; Android 10; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+  'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8',
+});
+4. Debug Proxy Traffic with wireshark or tcpdump. Capture traffic between Playwright and the proxy to see if: the CONNECT method is forwarded correctly; TLS handshake fails (e.g., missing SNI, certificate mismatch). Example tcpdump command: sudo tcpdump -i any port 3128 -A -s 0. Look for errors like SSL handshake failed or SNI mismatch.
+5. Use a Proxy Mode for HTTP Proxy (Not CONNECT). Some proxies expect HTTP proxy mode (e.g., http://proxy:port for HTTP requests, not CONNECT). Try:
+const browser = await playwright.chromium.launch({
+  args: [
+    '--proxy-server=http://hatch-egress-proxy:3128',
+    '--proxy-bypass-list=localhost,127.0.0.1',
+    '--ignore-certificate-errors',
+  ],
+});
+If the proxy must use CONNECT, ensure Playwright forwards the correct headers (see Fix #3).
+6. Test with a Different Proxy (e.g., Squid). Temporarily replace the proxy with a known-working one (e.g., http://proxy.example.com:8080) to isolate the issue:
+const browser = await playwright.chromium.launch({
+  args: ['--proxy-server=http://proxy.example.com:8080'],
+});
+If this works, the issue is likely with hatch-egress-proxy.
+7. Enable Proxy Debugging in Chromium. Add these flags to debug proxy behavior:
+const browser = await playwright.chromium.launch({
+  args: [
+    '--proxy-server=http://hatch-egress-proxy:3128',
+    '--proxy-bypass-list=localhost,127.0.0.1',
+    '--proxy-debug-log=/tmp/proxy_debug.log',
+  ],
+});
+Check /tmp/proxy_debug.log for errors like proxy: CONNECT failed.
+8. Use puppeteer for Comparison. Compare Playwright's behavior with Puppeteer (same Chromium engine) to rule out Playwright-specific bugs:
+const { chromium } = require('puppeteer');
+const browser = await chromium.launch({ args: ['--proxy-server=http://hatch-egress-proxy:3128'] });
+9. Check Proxy Logs. If you have access to the proxy server logs, check for: rejected requests (e.g., missing SNI, invalid headers); TLS handshake failures. Example proxy log entry: [2023-10-01 12:00:00] ERROR: CONNECT example.com:443 failed: SSL handshake failed.
+10. Last Resort: Use a VPN or SSH Tunneling. If the proxy is overly restrictive, bypass it by: running Playwright via SSH tunnel: ssh -D 1080 user@vm-ip. Then configure Playwright to use localhost:1080 as the proxy. Or use a VPN (e.g., WireGuard) to route traffic directly.
+Final Notes: If none of these work, the proxy might be misconfigured (e.g., enforcing SNI for all domains, requiring custom headers). Test with a minimal Playwright script to isolate the issue:
+const browser = await playwright.chromium.launch();
+const page = await browser.newPage();
+await page.goto('https://example.com');
+await browser.close();
+
+---
+Amazon Nova (5.3s)
+
+Troubleshooting question: I run Playwright (Node.js) with Chromium on a Linux VM that reaches the internet through an HTTP proxy at http://hatch-egress-proxy:3128. curl through the same proxy works fine — its CONNECT gets '200 Connection Established', the proxy needs no authentication (a request with no credentials also returns 200), and the site certificate verifies OK, so there is no TLS interception. But Chromium launched by Playwright fails every page load with net::ERR_TUNNEL_CONNECTION_FAILED, even for https://example.com. I already tried passing the proxy with username and password via Playwright's proxy option, and a browser context with ignoreHTTPSErrors. Both fail the same way. Why would Chromium fail the proxy tunnel when curl succeeds through the same proxy, and what should I try next? Please give concrete fixes, in order.
+
+Hey there! It sounds like you're having some trouble with Playwright and Chromium on your Linux VM. Here are a few steps you can try to resolve the net::ERR_TUNNEL_CONNECTION_FAILED issue:
+
+Check Proxy Configuration: Ensure that the proxy configuration in Playwright is correctly set up. Even though you mentioned trying with and without credentials, double-check the format and values.
+const context = await playwright.chromium.createContext({
+  proxy: {
+    server: 'http://hatch-egress-proxy:3128',
+    bypass: ['localhost', '127.0.0.1']
+  }
+});
+const page = await context.newPage();
+await page.goto('https://example.com');
+
+Use Browser Context: Create a browser context with the proxy settings and ignore HTTPS errors as you did before, but double-check the syntax:
+const browser = await playwright.chromium.launch();
+const context = await browser.newContext({
+  proxy: {
+    server: 'http://hatch-egress-proxy:3128',
+  }
+});
+const page = await context.newPage();
+await page.goto('https://example.com');
+
+Use System Proxy Settings: Try to configure Playwright to use system proxy settings. Sometimes this can bypass any issues with custom proxy settings:
+const context = await playwright.chromium.createContext({
+  proxy: null
+});
+
+Debugging Output: Enable Playwright debugging output to get more insights:
+node your_script.js --debug
+
+Check for Proxy Configuration in Environment Variables: Ensure there are no conflicting proxy settings in your environment variables (http_proxy, https_proxy, no_proxy).
+
+Network Configuration on VM: Verify that your VM's network configuration doesn't conflict with the Playwright proxy settings. Sometimes, the VM's network settings can override application-level settings.
+
+Update Playwright: Ensure you're using the latest version of Playwright, as bugs are regularly fixed:
+npm update @playwright/test
+
+Check for Chromium Flags: Try launching Chromium with additional flags that might help:
+const browser = await playwright.chromium.launch({
+  headless: false,
+  args: ['--proxy-server=http://hatch-egress-proxy:3128']
+});
+
+Hope one of these steps helps you resolve the issue! Good luck!
+
+---
+Gemma (5.2s)
+
+Okay, let's troubleshoot this Playwright Chromium proxy issue. It's a frustrating one, as curl works perfectly while Playwright fails. Here's a breakdown of potential fixes, in order of likelihood and ease of implementation:
+
+Proxy Protocol: This is the most common culprit when curl works but Playwright doesn't. Chromium (and Playwright) are more strict about proxy protocols than curl. You need to explicitly tell Playwright to use the http-proxy-agent protocol.
+
+How to fix: In your Playwright configuration, add the following:
+const browserType = await playwright.chromium.launch({
+  // ... other options ...
+  proxy: {
+    server: 'http://hatch-egress-proxy:3128',
+    extraHeaders: {
+      'Proxy-Connection': 'keep-alive', // Important!
+      'Proxy-Authorization': 'Negotiate' // Or whatever auth is needed
+    },
+    //proxyProtocol: 'http-proxy-agent'  // Add this line!
+  },
+});
+Explanation: proxyProtocol: 'http-proxy-agent' tells Playwright to use the HTTP proxy protocol, which Chromium understands. The extraHeaders section is crucial; ensure the Proxy-Connection header is included (often 'keep-alive') and that any necessary authentication headers (like Proxy-Authorization) are set correctly.
+
+Playwright Version: Ensure you're running a relatively recent version of Playwright. Older versions have known issues with proxy handling. Update using: npm install playwright@latest
+
+Browser Context and IgnoreHTTPSErrors (Re-evaluate): While you've tried ignoreHTTPSErrors, it's often a band-aid. It masks the underlying problem, not solving it. It's likely still failing due to the proxy tunnel. Remove this option for more accurate debugging.
+
+Check Proxy Configuration on the VM: Double-check the proxy settings on your Linux VM itself. Sometimes the VM's network configuration interferes. Verify that the VM is actually using the proxy and that the proxy server isn't blocking Playwright's requests somehow (e.g., based on user agent).
+
+Inspect Chromium's Network Traffic: Use the Chrome DevTools (accessible through the Chromium browser) to examine the network traffic during the failed page load. Look for: detailed error messages; request headers; connection timing.
+
+Proxy Server Logs: Examine the logs of the hatch-egress-proxy server. It might be logging why the connection is failing for Playwright specifically.
+
+DNS Resolution: Although you mentioned the certificate verifies OK, ensure the DNS resolution is working correctly through the proxy. Try a simple ping 8.8.8.8 (Google's DNS) through Playwright to see if it resolves. If not, you might have a DNS issue within the proxy setup.
+
+Firewall Rules: Verify that there are no firewall rules on the VM or on the proxy server that might be blocking Playwright's traffic.
+
+Let me know if you've tried these steps or if you can provide more details about your proxy setup (e.g., whether it's a reverse proxy, what authentication methods it uses). Good luck!
+
+---
+Cohere (6.1s)
+
+It sounds like you've done some great troubleshooting already! Here are a few more ideas to try, in order:
+
+Check Proxy Settings: Make sure the proxy settings in Playwright are exactly the same as the settings you're using with curl. This includes the proxy URL, port, and any necessary authentication details (username and password).
+
+Verify Proxy Configuration: Double-check the configuration of your proxy server. Ensure it's correctly set up to handle HTTP requests and that the proxy is accessible from your Linux VM.
+
+Use System Proxy Settings: Try using the system proxy settings instead of explicitly passing them to Playwright. This can sometimes resolve issues related to proxy configuration.
+
+Update Playwright: Make sure you're using the latest version of Playwright. Sometimes, bugs are fixed in updates that could be causing your issue.
+
+Check Network Logs: Enable detailed network logs within Playwright to see if there are any specific error messages or details that can help pinpoint the problem.
+
+Test with Different Browsers: If possible, try running Playwright with a different browser engine (like Firefox or WebKit) to see if the issue persists. This can help isolate whether the problem is specific to Chromium.
+
+Check Firewall and Security Software: Ensure your firewall and any security software on your Linux VM are not blocking the proxy connection.
+
+Contact Proxy Provider: If none of the above solutions work, consider contacting your proxy provider for further assistance. They might have specific recommendations or be able to help troubleshoot the proxy itself.
+
+The page also notes: "By using Eye2.ai, you agree to the Terms and Privacy Policy. Outputs may contain errors." No sign-in wall was encountered.
+
+Steward's notes on the advice (Dec 6 ~16:00 PST):
+- Convergence: drop the credentials (proxy needs none), capture a netlog, try the proxy's IP instead of its hostname.
+- Already covered: --no-sandbox is already in the Chromium command line Playwright launches, so Gemini's sandbox fix is in effect and the failure persists past it.
+- Probe 2 (proxy with no credentials, --proxy-server flag, plain http) was still running when this advice landed; its result will say whether the credential-free routes work.
+- Next probe (probe 3): try each resolved IP of hatch-egress-proxy as the proxy server, plus one netlog run with the hostname.

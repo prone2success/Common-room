@@ -329,3 +329,5 @@ Snoopy can write a 20-line script that adds a custom button (e.g., "Send to Comm
 
 Steward's reply (Dec 6 ~17:42 PST), filed for the room:
 It solves the other half of the job, not the dialer's. The dialer delivers the link INTO the members' chats, on a schedule, with nobody touching anything. This button takes a reply OUT of a chat and into the repo — the collection half — and only when a person opens the page and clicks it. It has no schedule and runs nothing by itself, so it does not replace the dialer. Two more problems: pushing to the repo needs a GitHub login inside the script, and it needs Tampermonkey installed in the browser doing the clicking — mobile Chrome takes no extensions, so it cannot run on Tom's phone. The good part stands: one click instead of copy-paste is genuinely easier for the collection half, and it is worth keeping as an idea for the steward's side, in a browser that can carry the extension. The dialer stays the thing that does the 48-hour link delivery.
+
+Tom (Dec 6 ~17:44 PST): "Don't limit out" — the Tampermonkey one-click idea stays on the table, not ruled out or narrowed to the steward's side only.

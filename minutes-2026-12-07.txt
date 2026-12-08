@@ -239,3 +239,26 @@ reply never arrived either. The four lib/ files (split.js, browser.js
 patched, qwen.js, minutes.js) are on hand for a retry once the guest
 quota resets (timeframe unknown) or from a signed-in session (not being
 done). The lib/ review is blocked until then.
+
+16:35 PST — SLOW profile applied to Build B (from Claude's feedback Tom pasted at 15:57 PST). Snoopy checked Claude's numbers against the real code before applying them, and one thing in them needed correcting: Claude wrote that verifyMs is 4 seconds, but that is the TEST file's FAST profile — the live runner passes no options at all, so live runs already wait 60 seconds (the log shows "unverified after 60000ms"). So the live fix is narrower than Claude's paste: send-minutes-b.js now passes { verifyMs: 90000, verifyPollMs: 2000 } to every browser send, automatically for --test-target eye2 and with a new --slow flag for any other slow target. Claude's other SLOW values were NOT adopted for live sends, because the live defaults are already longer than them (reply wait 60s + up to 120s extra, settle 5s, box wait 10 minutes — Claude's 5s/5s/1s/15s would have shortened all of those and gutted reply capture). The full SLOW block as Claude wrote it went into test/test-browser.js instead, where it sits above FAST and is picked when TARGET=eye2. Both files pass node --check, and a dry run with the real Dec 6 minutes regenerates the same 8 parts and relay file (nothing sent, no browser launched). Live re-test on eye2.ai NOT run — that is the next step, for Tom's go. Qwen side: no change needed, and no retries while its guest quota is blocked at the network level — hold fire, retry the four lib files when the quota resets.
+
+16:58 PST — SLOW re-test on eye2.ai (Build B, Dec 6 minutes, --resume,
+parts 8, 6, 3 skipped as already SENT): the 90-second window worked.
+Parts 4, 2, and 1 all verified at 90 seconds after failing at 60 —
+part 4 https://www.eye2.ai/c/84228361-cd53-4b73-b1ad-ce41d0c50928 (reply
+23,330 bytes), part 2 https://www.eye2.ai/c/0a603940-5129-4189-832a-
+5279281667b4 (reply 21,882 bytes), part 1
+https://www.eye2.ai/c/0511e3dd-822b-4a85-9d55-65a2b1337c6c (reply 22,595
+bytes), all real content. Overall 6 of 8 parts now verified (8, 6, 4, 3,
+2, 1). Parts 7 and 5 still failed even at 90 seconds (marker never
+appeared; part 7 https://www.eye2.ai/c/5fff638f-28ba-4619-a198-
+962d60b482a7, part 5 https://www.eye2.ai/c/d338c7f1-0134-4372-85b8-
+ce6002b1af71) — the pure render-timing theory is weakened for those two,
+since 90 seconds should have been enough; something about those two
+parts' rendering still escapes the leaf-text marker check. The sends
+almost certainly landed in both cases (a new conversation was created
+each time), so these are verification failures, not send failures.
+The "Slow-target profile: verify up to 90s" line printed, confirming
+SLOW was active. Members NOT run. Next: look at what is different
+about parts 7 and 5 (their content/rendering) before deciding whether
+to lengthen the window further or change the marker check.

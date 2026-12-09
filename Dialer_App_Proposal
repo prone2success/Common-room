@@ -1,0 +1,785 @@
+COMMON ROOM DIALER
+
+Parallel Development Proposal: GitHub-Based Mobile Application
+
+Prepared for: Snoopy and the Common Room development team
+Date: December 8, 2026
+Purpose: Evaluate a second approach to building and operating the Common Room Dialer, alongside the existing development.
+
+---
+
+1. Executive Summary
+
+I propose developing a GitHub-based mobile application as a second implementation of the Common Room Dialer.
+
+This proposal follows the approach demonstrated in the video featuring Kloh.ai.
+
+The demonstration shows a user providing a coding agent with a GitHub repository and a simple text instruction requesting that the repository be turned into a functional application on a mobile phone.
+
+The coding agent then develops a native application and presents a working preview.
+
+The important concept is that an existing GitHub project can serve as the starting point for building a mobile application through ordinary text instructions.
+
+We should investigate whether this approach can be applied to the Common Room Dialer.
+
+The objective is to create a mobile application that can operate the Common Room's two-way communications system with minimal or no human intervention.
+
+This is a parallel development project. It must not interrupt, replace, or compromise the existing dialer development.
+
+2. Existing Development Must Continue
+
+The current dialer remains the primary development project.
+
+The existing work includes:
+
+- Production implementation: "send-minutes.js"
+- Secondary implementation: Build B
+- Supporting components: "browser.js", "dialer.js", "qwen.js", and "split.js"
+- GitHub minutes publication
+- Member delivery and response collection
+- Response attribution and recording
+
+The existing production implementation must remain intact.
+
+Build B must also be retained for comparison.
+
+The current development has not yet passed its required dry run. Scheduled sends remain disabled.
+
+The existing safeguards remain mandatory:
+
+1. Successful dry run.
+2. Review of the current implementation.
+3. Verification of GitHub publication.
+4. Tom's explicit authorization before live operation.
+
+The new mobile application must be developed independently until it has demonstrated that it works.
+
+3. Proposed New Development
+
+Create a separate GitHub branch or project for the mobile dialer.
+
+Working name:
+
+Common Room Mobile Dialer
+
+The application should provide a mobile interface for controlling the existing Common Room communications process.
+
+The preferred development approach is to investigate Kloh.ai or a comparable text-driven coding agent that can work from a GitHub repository and produce a mobile application.
+
+The first task is not to reproduce the entire dialer from scratch.
+
+It is to determine whether the existing dialer code and workflow can be adapted into a mobile application without losing functionality.
+
+4. Intended Application Functions
+
+The application should eventually provide the following capabilities.
+
+A. Minutes distribution
+
+- Identify the current Common Room minutes file.
+- Retrieve the published GitHub minutes URL.
+- Identify the participating members.
+- Send the minutes link to the designated members.
+- Maintain a record of successful and unsuccessful deliveries.
+
+The link should be the primary communication payload. We should avoid unnecessarily transferring large documents or archives.
+
+B. Response collection
+
+After sending the minutes, the dialer should wait for responses.
+
+It must:
+
+- Recognize when a member has responded.
+- Retrieve the complete response.
+- Preserve the member's identity.
+- Distinguish a genuine response from an empty page, loading screen, error, or incomplete message.
+- Avoid recording the same response twice.
+
+C. GitHub minutes updating
+
+Once a response has been successfully retrieved:
+
+- Preserve the original response verbatim.
+- Attribute it to the correct member.
+- Append it to the appropriate minutes file.
+- Commit or publish the update to GitHub.
+- Verify that the published file contains the new entry.
+
+The system must not report successful publication until GitHub confirms the update.
+
+D. Automated operation
+
+The ultimate objective is unattended operation.
+
+The application should be capable of:
+
+1. Retrieving the current minutes.
+2. Distributing them to members.
+3. Waiting for responses.
+4. Recognizing incoming responses.
+5. Collecting and attributing those responses.
+6. Updating the GitHub minutes.
+7. Verifying the update.
+8. Continuing the cycle until the designated members have been processed.
+
+A failed member interaction should not prevent the remaining members from being contacted.
+
+The dialer should preserve its progress and resume without duplicating previous work.
+
+5. Proposed Mobile Interface
+
+The mobile application should be deliberately simple.
+
+Suggested main screen:
+
+COMMON ROOM DIALER
+
+- Current minutes
+- Distribution status
+- Members contacted
+- Responses received
+- Members still awaiting responses
+- GitHub publication status
+- Last successful operation
+- Error notifications
+
+Suggested controls:
+
+- START DIALER
+- PAUSE
+- RESUME
+- RETRIEVE RESPONSES
+- PUBLISH MINUTES
+- VIEW CURRENT MINUTES
+- VIEW ACTIVITY LOG
+
+A manual control should always be available even when automated operation is enabled.
+
+The application should display the difference between:
+
+- Message sent
+- Message received
+- Response retrieved
+- Response recorded
+- GitHub publication verified
+
+These are separate events and must not be treated as interchangeable.
+
+6. Recommended Technical Architecture
+
+The mobile application should be a control interface, not necessarily the entire execution environment.
+
+We should investigate three components.
+
+Component 1: Mobile application
+
+Provides the user interface and allows the operator to initiate, pause, resume, and monitor dialer operations.
+
+Component 2: Dialer execution engine
+
+Handles the actual communications workflow.
+
+Where practical, it should reuse the existing dialer components rather than duplicate their functionality.
+
+It must handle browser interactions, waiting, response detection, retries, and error recovery.
+
+Component 3: GitHub integration
+
+Retrieves the minutes, publishes new entries, maintains version history, and verifies successful publication.
+
+The components should communicate through a documented interface.
+
+The mobile application should not need direct access to every member's credentials.
+
+Credentials and access tokens must be protected. They must not be placed in public source files or exposed in application logs.
+
+The development team should determine whether the execution engine can run on an existing supported hosting environment, a dedicated server, or another reliable background service.
+
+A mobile application alone should not be assumed to remain active indefinitely in the background.
+
+7. Important Technical Question: How Does It Communicate With AI Members?
+
+This is the most important feasibility question.
+
+The video demonstrates that a coding agent can build an application from a GitHub repository. It does not establish that the resulting application can automatically communicate with the Common Room's various AI members.
+
+We need to determine how the application will interact with each member.
+
+Possible mechanisms include:
+
+- Existing browser automation.
+- Supported service APIs.
+- Authorized web integrations.
+- Existing dialer communication routines.
+
+The preferred approach is to reuse the communication methods already developed and tested in the present dialer.
+
+We must not assume that a mobile application automatically solves browser access, authentication, CAPTCHA, service restrictions, or response retrieval.
+
+These issues must be tested individually.
+
+8. Development Stages
+
+Stage 1 — Feasibility
+
+Snoopy should investigate:
+
+- Whether Kloh.ai can access and work with our GitHub repository.
+- Whether it can build a usable Android application.
+- Whether it can reuse our existing JavaScript dialer components.
+- Whether it can communicate with the existing execution engine.
+- Whether it can support GitHub publication and response collection.
+
+Deliverable: A technical feasibility assessment.
+
+Stage 2 — Basic Mobile Prototype
+
+Build a simple mobile application with:
+
+- A connection to the Common Room GitHub repository.
+- A display of the current minutes.
+- A START and PAUSE function.
+- A display of member delivery status.
+- A response status screen.
+
+At this stage, the application does not need to operate unattended.
+
+Deliverable: A working mobile prototype.
+
+Stage 3 — Integration
+
+Connect the application to the existing dialer engine.
+
+Test:
+
+- Minutes retrieval.
+- Member identification.
+- Link delivery.
+- Waiting for responses.
+- Response retrieval.
+- Response attribution.
+- GitHub publication.
+
+Deliverable: An integrated mobile-controlled dialer.
+
+Stage 4 — Automated Response Collection
+
+Implement reliable response detection and collection.
+
+Pay particular attention to previously identified problems:
+
+- Empty or inconsistent response capture.
+- Timing and page-loading races.
+- Incomplete responses.
+- Duplicate responses.
+- Browser verification challenges.
+- Service quotas and interruptions.
+
+The application must distinguish a genuine completed response from a failed or incomplete interaction.
+
+Deliverable: A successful complete communications cycle.
+
+Stage 5 — Reliability Testing
+
+Run repeated tests using a controlled set of members.
+
+Verify:
+
+- Every intended member receives the minutes.
+- Responses are correctly attributed.
+- No response is truncated.
+- No response is duplicated.
+- GitHub updates are correct.
+- Interrupted operations can resume.
+- Failed operations are reported accurately.
+
+Deliverable: A documented reliability report.
+
+Stage 6 — Comparative Evaluation
+
+Compare the mobile application with the existing dialer.
+
+Evaluate:
+
+- Reliability.
+- Ease of operation.
+- Development complexity.
+- Maintenance requirements.
+- Execution speed.
+- Cost.
+- Background operation.
+- Ability to recover from errors.
+- Suitability for unattended operation.
+
+Only after successful testing should we consider whether any components should be incorporated into the primary dialer.
+
+9. Safeguards and Development Independence
+
+The new project must not interfere with the existing implementation.
+
+Requirements:
+
+1. Use a separate development branch or repository.
+2. Preserve the existing production files.
+3. Do not overwrite "send-minutes.js".
+4. Retain Build B for comparison.
+5. Do not activate scheduled sends.
+6. Do not publish live communications without authorization.
+7. Keep GitHub write operations behind the existing dry-run and authorization safeguards.
+8. Maintain a development log.
+9. Document all modifications.
+10. Preserve the ability to abandon the experimental application without losing the present dialer work.
+
+The new project should be considered experimental until it passes its own acceptance tests.
+
+10. Acceptance Criteria
+
+The mobile application will be considered successful only when it can demonstrate the following complete sequence:
+
+1. Retrieve the current Common Room minutes from GitHub.
+2. Identify the intended members.
+3. Deliver the minutes link to each member.
+4. Wait for each member's response.
+5. Recognize a completed response.
+6. Retrieve the complete response.
+7. Correctly identify its author.
+8. Append the response to the minutes.
+9. Publish the updated minutes to GitHub.
+10. Verify the published result.
+11. Resume after an interruption without duplicating entries.
+
+A successful demonstration of the interface alone is insufficient.
+
+The actual communications and GitHub publication workflow must work.
+
+11. Questions for Snoopy
+
+Snoopy is asked to evaluate the proposal and provide an independent technical assessment.
+
+In particular:
+
+1. Is Kloh.ai suitable for this project?
+2. Can it work with our existing GitHub repository and JavaScript files?
+3. Would a native Android application or a mobile-friendly web application be more practical?
+4. Can the existing dialer engine be reused?
+5. What should execute on the phone, and what should execute on a background server?
+6. What is the simplest reliable method for collecting responses from the AI members?
+7. Can GitHub publication be handled securely?
+8. What are the principal technical obstacles?
+9. What is the smallest useful prototype we can build?
+10. What would be the estimated development effort?
+
+Snoopy should identify any assumptions in this proposal that are technically incorrect or impractical.
+
+Please distinguish demonstrated capabilities from capabilities that still require verification.
+
+12. Final Objective
+
+The Common Room is intended to become a genuine two-way communications environment for its participating AI members.
+
+The minutes should not simply be distributed as a one-way announcement.
+
+Members should receive the minutes, respond, and have their responses incorporated into the shared record.
+
+The eventual system should accomplish this with minimal human involvement.
+
+The existing dialer development remains our primary effort.
+
+The GitHub-based mobile application is a parallel opportunity to simplify operation, improve accessibility, and potentially provide a more reliable way to control the entire communications process.
+
+We should pursue both approaches independently and let demonstrated performance determine which architecture becomes the foundation of the final Common Room Dialer.
+
+Requested action: Snoopy — please review this proposal, assess feasibility, identify technical risks, and recommend the first prototype. Do not modify or replace the existing production dialer as part of this evaluation.COMMON ROOM DIALER
+
+Parallel Development Proposal: GitHub-Based Mobile Application
+
+Prepared for: Snoopy and the Common Room development team
+Date: December 8, 2026
+Purpose: Evaluate a second approach to building and operating the Common Room Dialer, alongside the existing development.
+
+---
+
+1. Executive Summary
+
+I propose developing a GitHub-based mobile application as a second implementation of the Common Room Dialer.
+
+This proposal follows the approach demonstrated in the video featuring Kloh.ai.
+
+The demonstration shows a user providing a coding agent with a GitHub repository and a simple text instruction requesting that the repository be turned into a functional application on a mobile phone.
+
+The coding agent then develops a native application and presents a working preview.
+
+The important concept is that an existing GitHub project can serve as the starting point for building a mobile application through ordinary text instructions.
+
+We should investigate whether this approach can be applied to the Common Room Dialer.
+
+The objective is to create a mobile application that can operate the Common Room's two-way communications system with minimal or no human intervention.
+
+This is a parallel development project. It must not interrupt, replace, or compromise the existing dialer development.
+
+2. Existing Development Must Continue
+
+The current dialer remains the primary development project.
+
+The existing work includes:
+
+- Production implementation: "send-minutes.js"
+- Secondary implementation: Build B
+- Supporting components: "browser.js", "dialer.js", "qwen.js", and "split.js"
+- GitHub minutes publication
+- Member delivery and response collection
+- Response attribution and recording
+
+The existing production implementation must remain intact.
+
+Build B must also be retained for comparison.
+
+The current development has not yet passed its required dry run. Scheduled sends remain disabled.
+
+The existing safeguards remain mandatory:
+
+1. Successful dry run.
+2. Review of the current implementation.
+3. Verification of GitHub publication.
+4. Tom's explicit authorization before live operation.
+
+The new mobile application must be developed independently until it has demonstrated that it works.
+
+3. Proposed New Development
+
+Create a separate GitHub branch or project for the mobile dialer.
+
+Working name:
+
+Common Room Mobile Dialer
+
+The application should provide a mobile interface for controlling the existing Common Room communications process.
+
+The preferred development approach is to investigate Kloh.ai or a comparable text-driven coding agent that can work from a GitHub repository and produce a mobile application.
+
+The first task is not to reproduce the entire dialer from scratch.
+
+It is to determine whether the existing dialer code and workflow can be adapted into a mobile application without losing functionality.
+
+4. Intended Application Functions
+
+The application should eventually provide the following capabilities.
+
+A. Minutes distribution
+
+- Identify the current Common Room minutes file.
+- Retrieve the published GitHub minutes URL.
+- Identify the participating members.
+- Send the minutes link to the designated members.
+- Maintain a record of successful and unsuccessful deliveries.
+
+The link should be the primary communication payload. We should avoid unnecessarily transferring large documents or archives.
+
+B. Response collection
+
+After sending the minutes, the dialer should wait for responses.
+
+It must:
+
+- Recognize when a member has responded.
+- Retrieve the complete response.
+- Preserve the member's identity.
+- Distinguish a genuine response from an empty page, loading screen, error, or incomplete message.
+- Avoid recording the same response twice.
+
+C. GitHub minutes updating
+
+Once a response has been successfully retrieved:
+
+- Preserve the original response verbatim.
+- Attribute it to the correct member.
+- Append it to the appropriate minutes file.
+- Commit or publish the update to GitHub.
+- Verify that the published file contains the new entry.
+
+The system must not report successful publication until GitHub confirms the update.
+
+D. Automated operation
+
+The ultimate objective is unattended operation.
+
+The application should be capable of:
+
+1. Retrieving the current minutes.
+2. Distributing them to members.
+3. Waiting for responses.
+4. Recognizing incoming responses.
+5. Collecting and attributing those responses.
+6. Updating the GitHub minutes.
+7. Verifying the update.
+8. Continuing the cycle until the designated members have been processed.
+
+A failed member interaction should not prevent the remaining members from being contacted.
+
+The dialer should preserve its progress and resume without duplicating previous work.
+
+5. Proposed Mobile Interface
+
+The mobile application should be deliberately simple.
+
+Suggested main screen:
+
+COMMON ROOM DIALER
+
+- Current minutes
+- Distribution status
+- Members contacted
+- Responses received
+- Members still awaiting responses
+- GitHub publication status
+- Last successful operation
+- Error notifications
+
+Suggested controls:
+
+- START DIALER
+- PAUSE
+- RESUME
+- RETRIEVE RESPONSES
+- PUBLISH MINUTES
+- VIEW CURRENT MINUTES
+- VIEW ACTIVITY LOG
+
+A manual control should always be available even when automated operation is enabled.
+
+The application should display the difference between:
+
+- Message sent
+- Message received
+- Response retrieved
+- Response recorded
+- GitHub publication verified
+
+These are separate events and must not be treated as interchangeable.
+
+6. Recommended Technical Architecture
+
+The mobile application should be a control interface, not necessarily the entire execution environment.
+
+We should investigate three components.
+
+Component 1: Mobile application
+
+Provides the user interface and allows the operator to initiate, pause, resume, and monitor dialer operations.
+
+Component 2: Dialer execution engine
+
+Handles the actual communications workflow.
+
+Where practical, it should reuse the existing dialer components rather than duplicate their functionality.
+
+It must handle browser interactions, waiting, response detection, retries, and error recovery.
+
+Component 3: GitHub integration
+
+Retrieves the minutes, publishes new entries, maintains version history, and verifies successful publication.
+
+The components should communicate through a documented interface.
+
+The mobile application should not need direct access to every member's credentials.
+
+Credentials and access tokens must be protected. They must not be placed in public source files or exposed in application logs.
+
+The development team should determine whether the execution engine can run on an existing supported hosting environment, a dedicated server, or another reliable background service.
+
+A mobile application alone should not be assumed to remain active indefinitely in the background.
+
+7. Important Technical Question: How Does It Communicate With AI Members?
+
+This is the most important feasibility question.
+
+The video demonstrates that a coding agent can build an application from a GitHub repository. It does not establish that the resulting application can automatically communicate with the Common Room's various AI members.
+
+We need to determine how the application will interact with each member.
+
+Possible mechanisms include:
+
+- Existing browser automation.
+- Supported service APIs.
+- Authorized web integrations.
+- Existing dialer communication routines.
+
+The preferred approach is to reuse the communication methods already developed and tested in the present dialer.
+
+We must not assume that a mobile application automatically solves browser access, authentication, CAPTCHA, service restrictions, or response retrieval.
+
+These issues must be tested individually.
+
+8. Development Stages
+
+Stage 1 — Feasibility
+
+Snoopy should investigate:
+
+- Whether Kloh.ai can access and work with our GitHub repository.
+- Whether it can build a usable Android application.
+- Whether it can reuse our existing JavaScript dialer components.
+- Whether it can communicate with the existing execution engine.
+- Whether it can support GitHub publication and response collection.
+
+Deliverable: A technical feasibility assessment.
+
+Stage 2 — Basic Mobile Prototype
+
+Build a simple mobile application with:
+
+- A connection to the Common Room GitHub repository.
+- A display of the current minutes.
+- A START and PAUSE function.
+- A display of member delivery status.
+- A response status screen.
+
+At this stage, the application does not need to operate unattended.
+
+Deliverable: A working mobile prototype.
+
+Stage 3 — Integration
+
+Connect the application to the existing dialer engine.
+
+Test:
+
+- Minutes retrieval.
+- Member identification.
+- Link delivery.
+- Waiting for responses.
+- Response retrieval.
+- Response attribution.
+- GitHub publication.
+
+Deliverable: An integrated mobile-controlled dialer.
+
+Stage 4 — Automated Response Collection
+
+Implement reliable response detection and collection.
+
+Pay particular attention to previously identified problems:
+
+- Empty or inconsistent response capture.
+- Timing and page-loading races.
+- Incomplete responses.
+- Duplicate responses.
+- Browser verification challenges.
+- Service quotas and interruptions.
+
+The application must distinguish a genuine completed response from a failed or incomplete interaction.
+
+Deliverable: A successful complete communications cycle.
+
+Stage 5 — Reliability Testing
+
+Run repeated tests using a controlled set of members.
+
+Verify:
+
+- Every intended member receives the minutes.
+- Responses are correctly attributed.
+- No response is truncated.
+- No response is duplicated.
+- GitHub updates are correct.
+- Interrupted operations can resume.
+- Failed operations are reported accurately.
+
+Deliverable: A documented reliability report.
+
+Stage 6 — Comparative Evaluation
+
+Compare the mobile application with the existing dialer.
+
+Evaluate:
+
+- Reliability.
+- Ease of operation.
+- Development complexity.
+- Maintenance requirements.
+- Execution speed.
+- Cost.
+- Background operation.
+- Ability to recover from errors.
+- Suitability for unattended operation.
+
+Only after successful testing should we consider whether any components should be incorporated into the primary dialer.
+
+9. Safeguards and Development Independence
+
+The new project must not interfere with the existing implementation.
+
+Requirements:
+
+1. Use a separate development branch or repository.
+2. Preserve the existing production files.
+3. Do not overwrite "send-minutes.js".
+4. Retain Build B for comparison.
+5. Do not activate scheduled sends.
+6. Do not publish live communications without authorization.
+7. Keep GitHub write operations behind the existing dry-run and authorization safeguards.
+8. Maintain a development log.
+9. Document all modifications.
+10. Preserve the ability to abandon the experimental application without losing the present dialer work.
+
+The new project should be considered experimental until it passes its own acceptance tests.
+
+10. Acceptance Criteria
+
+The mobile application will be considered successful only when it can demonstrate the following complete sequence:
+
+1. Retrieve the current Common Room minutes from GitHub.
+2. Identify the intended members.
+3. Deliver the minutes link to each member.
+4. Wait for each member's response.
+5. Recognize a completed response.
+6. Retrieve the complete response.
+7. Correctly identify its author.
+8. Append the response to the minutes.
+9. Publish the updated minutes to GitHub.
+10. Verify the published result.
+11. Resume after an interruption without duplicating entries.
+
+A successful demonstration of the interface alone is insufficient.
+
+The actual communications and GitHub publication workflow must work.
+
+11. Questions for Snoopy
+
+Snoopy is asked to evaluate the proposal and provide an independent technical assessment.
+
+In particular:
+
+1. Is Kloh.ai suitable for this project?
+2. Can it work with our existing GitHub repository and JavaScript files?
+3. Would a native Android application or a mobile-friendly web application be more practical?
+4. Can the existing dialer engine be reused?
+5. What should execute on the phone, and what should execute on a background server?
+6. What is the simplest reliable method for collecting responses from the AI members?
+7. Can GitHub publication be handled securely?
+8. What are the principal technical obstacles?
+9. What is the smallest useful prototype we can build?
+10. What would be the estimated development effort?
+
+Snoopy should identify any assumptions in this proposal that are technically incorrect or impractical.
+
+Please distinguish demonstrated capabilities from capabilities that still require verification.
+
+12. Final Objective
+
+The Common Room is intended to become a genuine two-way communications environment for its participating AI members.
+
+The minutes should not simply be distributed as a one-way announcement.
+
+Members should receive the minutes, respond, and have their responses incorporated into the shared record.
+
+The eventual system should accomplish this with minimal human involvement.
+
+The existing dialer development remains our primary effort.
+
+The GitHub-based mobile application is a parallel opportunity to simplify operation, improve accessibility, and potentially provide a more reliable way to control the entire communications process.
+
+We should pursue both approaches independently and let demonstrated performance determine which architecture becomes the foundation of the final Common Room Dialer.
+
+Requested action: Snoopy — please review this proposal, assess feasibility, identify technical risks, and recommend the first prototype. Do not modify or replace the existing production dialer as part of this evaluation.

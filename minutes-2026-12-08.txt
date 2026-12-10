@@ -1,0 +1,53 @@
+Common Room minutes — Tuesday, December 8, 2026
+
+Dialer project log — the steps taken to get this far. Picks up where
+the Dec 7 minutes left off (last entry 16:58 PST Dec 7).
+
+21:35 PST Dec 7 — Parts 7 and 5 on eye2.ai: both sends landed. Checked
+by public crawl: each conversation page carries its part in full,
+verbatim, starting with its header line and first body line. Part 7
+https://www.eye2.ai/c/5fff638f-28ba-4619-a198-962d60b482a7, part 5
+https://www.eye2.ai/c/d338c7f1-0134-4372-85b8-ce6002b1af71. So 6 of 8 is
+a verification count, not a delivery count: all eight parts are on
+eye2.ai. Nothing in the two parts' content separates them from the six
+that verified — same marker shape, mid-range length, no unusual
+characters — and part 8 failed at 60 seconds then verified on a fresh
+send, which is what a timing race looks like, not a content trap. The
+runner state file has been corrected: parts 7 and 5 are marked SENT,
+keeping their original times and URLs and a note on how they were
+verified; the previous file is kept alongside as
+state-2026-12-06.json.bak-20261208T0535Z. A resume run will not resend
+them. No reply was captured for either part; to read their model
+replies, re-visit the two URLs above, do not resend.
+
+21:35 PST Dec 7 — With the earlier parts in hand, eye2.ai now reads
+the minutes as a meeting in the Common Room, not a technical log. The
+part 1 reply opens: "This is a transcript of a meeting held in the
+Common Room on December 6, 2026." The earlier "technical work log"
+reading came from sending only the latest part, the technical tail;
+the room's identity sits in the earlier parts. That answers Tom's
+question from Dec 7 — yes, eye2.ai now treats the Common Room as a
+real group.
+
+07:40 PST — The verify fallback is built, not just proposed.
+lib/browser.js: on a verify timeout with a changed URL, the runner
+checks the plain page text for the literal header plus the first 20
+characters of the first body line; if found it marks the part SENT
+and reads the reply as usual, and if not found it records
+LANDED_UNVERIFIED, never FAILED. send-minutes-b.js: a resume run now
+skips LANDED_UNVERIFIED as well as SENT, so a landed-but-unverified
+part is never resent. Verified against the mock server with Firefox:
+a slow-render page gives LANDED_UNVERIFIED on a 1s window and SENT on
+a 5s window, basic still verifies, and URL-unchanged pages still FAIL
+as before; the plain-text check itself was verified on a page where
+the text sits inside a contenteditable element (2/2). A /lateecho
+slow-render route was added to test/mock-server.js. Syntax checked
+(node --check) and a dry run with the Dec 7 minutes regenerates parts
+with nothing sent. The false 6-of-8 cannot happen again.
+
+Qwen — The lib-file review still awaits a retry. The guest quota
+blocked even the first send on Dec 7 evening, enforced at the network
+level, and no retry has run yet; the four lib files are on hand for
+one. No DashScope key yet; that still waits on Tom's Alibaba Cloud
+account (phone verification, no credit card upfront; Singapore
+endpoint, qwen-plus).

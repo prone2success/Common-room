@@ -1,6 +1,7 @@
 # Minutes dialer — every 48 hours, leave the minutes link in each
 # reachable member's guest chat. Guest mode only; no sign-in, no secrets.
 name: minutes-dialer
+
 on:
   # SCHEDULE DISABLED until the sandbox dry run passes and Lumo reviews.
   # Enable after that by uncommenting the schedule block below.
@@ -16,8 +17,10 @@ on:
         options:
           - 'true'
           - 'false'
+
 permissions:
   contents: read
+
 jobs:
   dial:
     # Pinned Dec 10, 2026: ubuntu-latest is a moving target; run #8 failed

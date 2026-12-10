@@ -8,6 +8,15 @@ on:
   # schedule:
   #   - cron: '0 0 */2 * *' # every 48 hours, at 00:00 UTC
   workflow_dispatch: # manual run, for the first live test
+    inputs:
+      dry_run:
+        description: 'Dry run (no sends)'
+        required: true
+        default: 'true'
+        type: choice
+        options:
+          - 'true'
+          - 'false'
 
 permissions:
   contents: read
@@ -26,4 +35,6 @@ jobs:
           npm install playwright
           npx playwright install --with-deps chromium
       - name: Leave the minutes link
-        run: DRY_RUN=1 node dialer/send-minutes.js
+        run: node dialer/send-minutes.js
+        env:
+          DRY_RUN: ${{ inputs.dry_run == 'true' && '1' || '0' }}

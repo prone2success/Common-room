@@ -26,4 +26,4 @@ jobs:
           npm install playwright
           npx playwright install --with-deps chromium
       - name: Leave the minutes link
-        run: node dialer/send-minutes.js
+        run: DRY_RUN=1 node dialer/send-minutes.js

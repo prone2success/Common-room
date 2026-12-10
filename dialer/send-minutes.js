@@ -118,37 +118,48 @@ async function send(page) {
   return 'enter';
 }
 
-// The minutes roll daily: minutes-YYYY-MM-DD.txt, dated in
-// America/Los_Angeles. Try today, then back up to a week; first hit wins.
+// The LITE minutes roll daily: minutes-YYYY-MM-DD-lite.txt, dated in America/Los_Angeles. Try today, then back up to a week; first hit wins.
 function pstDate(offsetDays) {
   const d = new Date(Date.now() + offsetDays * 86400000);
   return d.toLocaleDateString('en-CA', { timeZone: 'America/Los_Angeles' });
 }
 
+// LITE minutes (reconciled spec, Dec 10, 2026): the dialer sends and checks
+// minutes-YYYY-MM-DD-lite.txt only — a compact header (~300 chars) plus
+// Tom's net-new-facts delta (~400-500 chars), cap ~800-900 chars total.
+// The full minutes-YYYY-MM-DD.txt stays the archive and is NEVER a
+// fallback: if the LITE file is missing or fails its sanity check, fail
+// loudly (exit non-zero) so the operator fixes it.
 async function fetchMinutes() {
+  const checkLite = (text, source) => {
+    if (!text.includes('BEGIN REPLY')) {
+      throw new Error(`LITE: ${source} fails sanity check — no BEGIN REPLY instruction in header; refusing to fall back to the full minutes file`);
+    }
+    return { source, text };
+  };
   if (process.env.MINUTES_FILE) {
     const fs = require('fs');
     const text = fs.readFileSync(process.env.MINUTES_FILE, 'utf8');
-    return { source: process.env.MINUTES_FILE, text };
+    return checkLite(text, process.env.MINUTES_FILE);
   }
   if (process.env.MINUTES_URL) {
     const res = await fetch(process.env.MINUTES_URL, { headers: { 'Cache-Control': 'no-cache' }, signal: AbortSignal.timeout(30000) });
     if (!res.ok) throw new Error(`FETCH: ${process.env.MINUTES_URL} returned ${res.status}`);
-    return { source: process.env.MINUTES_URL, text: await res.text() };
+    return checkLite(await res.text(), process.env.MINUTES_URL);
   }
   let lastErr = null;
   for (let back = 0; back < 7; back++) {
     const date = pstDate(-back);
-    const url = `https://raw.githubusercontent.com/${REPO}/${BRANCH}/minutes-${date}.txt`;
+    const url = `https://raw.githubusercontent.com/${REPO}/${BRANCH}/minutes-${date}-lite.txt`;
     try {
       const res = await fetch(url, { headers: { 'Cache-Control': 'no-cache' }, signal: AbortSignal.timeout(30000) });
-      if (res.ok) return { source: url, text: await res.text() };
+      if (res.ok) return checkLite(await res.text(), url);
       lastErr = new Error(`${url} returned ${res.status}`);
     } catch (err) {
       lastErr = err;
     }
   }
-  throw new Error(`FETCH: no minutes file on GitHub in the last 7 days (${lastErr ? lastErr.message.split('\n')[0] : 'unknown'})`);
+  throw new Error(`FETCH: no LITE minutes file on GitHub in the last 7 days (${lastErr ? lastErr.message.split('\n')[0] : 'unknown'})`);
 }
 
 // Split the minutes into parts that fit one message, on line boundaries.

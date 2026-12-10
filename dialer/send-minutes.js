@@ -124,12 +124,24 @@ function pstDate(offsetDays) {
   return d.toLocaleDateString('en-CA', { timeZone: 'America/Los_Angeles' });
 }
 
-// LITE minutes (reconciled spec, Dec 10, 2026): the dialer sends and checks
-// minutes-YYYY-MM-DD-lite.txt only — a compact header (~300 chars) plus
-// Tom's net-new-facts delta (~400-500 chars), cap ~800-900 chars total.
+// Cold payload (Dec 10, 2026, per Claude's minutes review): Duck.ai and
+// Lumo keep no state across conversations and every dialer run opens a
+// fresh guest page, so every send lands cold. LITE-only gives a cold chat
+// delta lines it cannot interpret. Cold chats get the full cold payload
+// every run: founding minutes + wake note + LITE, about 9,000 chars /
+// ~2,250 tokens, one part. LITE-only fits Qwen's persistent route only.
 // The full minutes-YYYY-MM-DD.txt stays the archive and is NEVER a
-// fallback: if the LITE file is missing or fails its sanity check, fail
+// fallback: if the LITE part is missing or fails its sanity check, fail
 // loudly (exit non-zero) so the operator fixes it.
+const FOUNDING_URL = `https://raw.githubusercontent.com/${REPO}/${BRANCH}/minutes-2026-12-05.txt`;
+const WAKE_NOTE_URL = `https://raw.githubusercontent.com/${REPO}/${BRANCH}/Common_Room_Wake_message`;
+
+async function fetchText(url) {
+  const res = await fetch(url, { headers: { 'Cache-Control': 'no-cache' }, signal: AbortSignal.timeout(30000) });
+  if (!res.ok) throw new Error(`FETCH: ${url} returned ${res.status}`);
+  return res.text();
+}
+
 async function fetchMinutes() {
   const checkLite = (text, source) => {
     if (!text.includes('BEGIN REPLY')) {
@@ -143,23 +155,26 @@ async function fetchMinutes() {
     return checkLite(text, process.env.MINUTES_FILE);
   }
   if (process.env.MINUTES_URL) {
-    const res = await fetch(process.env.MINUTES_URL, { headers: { 'Cache-Control': 'no-cache' }, signal: AbortSignal.timeout(30000) });
-    if (!res.ok) throw new Error(`FETCH: ${process.env.MINUTES_URL} returned ${res.status}`);
-    return checkLite(await res.text(), process.env.MINUTES_URL);
+    return checkLite(await fetchText(process.env.MINUTES_URL), process.env.MINUTES_URL);
   }
+  let lite = null;
   let lastErr = null;
   for (let back = 0; back < 7; back++) {
     const date = pstDate(-back);
     const url = `https://raw.githubusercontent.com/${REPO}/${BRANCH}/minutes-${date}-lite.txt`;
     try {
       const res = await fetch(url, { headers: { 'Cache-Control': 'no-cache' }, signal: AbortSignal.timeout(30000) });
-      if (res.ok) return checkLite(await res.text(), url);
+      if (res.ok) { lite = checkLite(await res.text(), url); break; }
       lastErr = new Error(`${url} returned ${res.status}`);
     } catch (err) {
       lastErr = err;
     }
   }
-  throw new Error(`FETCH: no LITE minutes file on GitHub in the last 7 days (${lastErr ? lastErr.message.split('\n')[0] : 'unknown'})`);
+  if (!lite) throw new Error(`FETCH: no LITE minutes file on GitHub in the last 7 days (${lastErr ? lastErr.message.split('\n')[0] : 'unknown'})`);
+  const founding = await fetchText(FOUNDING_URL);
+  const wakeNote = await fetchText(WAKE_NOTE_URL);
+  const text = founding.replace(/\n+$/, '') + '\n\n' + wakeNote.replace(/\n+$/, '') + '\n\n' + lite.text;
+  return { source: `${lite.source} + founding + wake note (cold payload)`, text };
 }
 
 // Split the minutes into parts that fit one message, on line boundaries.

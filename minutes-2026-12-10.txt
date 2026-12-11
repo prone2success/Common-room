@@ -1,3 +1,5 @@
+Uncorrected archive minutes. Known errors for this date are corrected in common-room-account-2026-12-05-to-11.txt — read that for the accurate telling.
+
 Common Room minutes — Thursday, December 10, 2026
 
 10:53 PST — The Dec 8 minutes are on GitHub. The saved GitHub login was accepted after Tom sent the emailed device code, and minutes-2026-12-08.txt was created on main (commit dc1e897). The Pages link returns 200. The earlier "Incorrect username or password" rejections did not recur.

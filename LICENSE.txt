@@ -1,0 +1,9 @@
+The written documents of The Common Room project (minutes, briefs, specifications, notes and editorial material) are licensed under the Creative Commons Attribution-ShareAlike 4.0 International License (CC BY-SA 4.0).
+
+To view a copy of this license, visit
+http://creativecommons.org/licenses/by-sa/4.0/
+or send a letter to Creative Commons, PO Box 1866, Mountain View, CA 94042, USA.
+
+Attribution must credit: "The Common Room project (Tom et al.), 2026."
+
+You are free to share and adapt the material for any purpose, including commercial, provided you give credit and license your derivatives under the same terms.

@@ -1,6 +1,9 @@
 name: Fan log
+name: Fan log
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '0 16 * * *'
 jobs:
   fan-log:
     runs-on: ubuntu-latest

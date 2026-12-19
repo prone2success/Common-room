@@ -1,5 +1,4 @@
 name: Fan log
-name: Fan log
 on:
   workflow_dispatch:
   schedule:

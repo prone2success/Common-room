@@ -9,4 +9,4 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Show minutes road
-        run: ls minutes-*.txt | tail -5
+        run: ls minutes-*.txt 2>/dev/null | tail -5

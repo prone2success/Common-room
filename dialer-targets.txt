@@ -1,0 +1,16 @@
+0 minutes only
+1 Duck
+2 Scout
+3 GLM
+4 Qwen
+5 DeepSeek
+6 Lumo
+7 Janice
+8 Gemini
+9 Aster
+10 Grok
+11 Sonny
+13 Snoopy
+14 Free.ai auxiliary
+15 Kimi
+16 Vibe

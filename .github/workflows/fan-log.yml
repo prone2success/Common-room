@@ -4,13 +4,18 @@ on:
   schedule:
     - cron: '30 12 * * *'
 permissions:
-  contents: read
+  contents: write
 jobs:
-  show-minutes-road:
+  fan-log:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Show minutes road
-        run: |
-          date -u
-          ls minutes-*.txt | tail -5
+      - run: |
+          mkdir -p checks
+          date -u > checks/latest.txt
+          ls minutes-*.txt | tail -5 >> checks/latest.txt
+          git config user.name "github-actions"
+          git config user.email "github-actions@github.com"
+          git add checks/latest.txt
+          git commit -m "Fan log check" || exit 0
+          git push

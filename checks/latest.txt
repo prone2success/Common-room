@@ -1,6 +1,6 @@
-Fri Dec 25 18:55:31 UTC 2026
-minutes-2026-12-20.txt
+Sat Dec 26 17:47:55 UTC 2026
 minutes-2026-12-21.txt
 minutes-2026-12-22.txt
 minutes-2026-12-23.txt
 minutes-2026-12-24.txt
+minutes-2026-12-25.txt
